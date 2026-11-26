@@ -1,170 +1,177 @@
-
 # Medi-Fy – Medicine Information Chatbot
 
 ## Overview
 
-Medi-Fy is an AI-based chatbot system that extracts and provides important information from medicine labels. The system uses Optical Character Recognition (OCR) and Natural Language Processing (NLP) to read text from medicine label images and provide structured information such as medicine name, dosage, usage instructions, and side effects.
+Medi-Fy is an experimental AI-based prototype that reads text from photographed medicine packaging to look up publicly available drug details. The system uses Optical Character Recognition (OCR), computer vision preprocessing (OpenCV, PIL), and deterministic text normalization (Python Regex, FuzzyWuzzy) to extract drug names from packaging photos and retrieve informational data—such as composition, common usage guidelines, and listed side effects—from the public OpenFDA API or a local fallback CSV dataset.
 
-The objective of this project is to make medicine information easily accessible to users, especially elderly individuals and visually impaired people who may have difficulty reading printed medicine labels. The system provides a simple interface where users can upload an image of a medicine label and quickly obtain relevant information.
+The objective of this project is to explore making printed medicine packaging information more accessible, particularly for elderly individuals or visually impaired users who may struggle to read small typography on blister packs or bottles. The system provides an interactive web interface built with Gradio.
 
-This project was developed as part of a Bachelor of Technology program in Artificial Intelligence and Data Science. 
+This project was developed as an exploratory project as part of an undergraduate Bachelor of Technology curriculum in Artificial Intelligence and Data Science.
+
+---
+
+> [!CAUTION]
+> ### Clinical & Health Disclaimer
+> * **Not Medical Advice**: Information retrieved and displayed by Medi-Fy is sourced from public drug databases (OpenFDA) and local reference tables for general informational purposes only. It does **not** constitute medical advice, clinical diagnosis, or prescriptive guidance.
+> * **OCR & Matching Risk**: Optical Character Recognition and fuzzy text matching are inherently probabilistic and can misread characters, confuse dosages (e.g. 5 mg vs. 50 mg), or identify a medication incorrectly due to blur, curvature, glare, or label design variations.
+> * **Professional Verification Required**: Users must always verify medicine details, prescribed dosages, and usage instructions directly with the physical packaging, a licensed pharmacist, or a qualified healthcare professional. Never change, take, or stop medication based solely on this application.
 
 ---
 
 ## Features
 
-* Upload medicine label images for analysis
-* Extract text using Pytesseract OCR
-* Image preprocessing for better text detection
-* Display medicine usage, dosage, and side effects
-* Integration with OpenFDA database for additional medicine information
-* Local dataset fallback when API data is unavailable
-* Simple and interactive user interface built with Gradio
+* Image upload interface for photographed medicine packaging
+* Preprocessing with OpenCV (grayscale, CLAHE contrast enhancement, adaptive thresholding) and PIL
+* Optical character extraction using Pytesseract OCR
+* Deterministic text cleaning with Python Regex (`re`) and FuzzyWuzzy approximate string matching
+* Retrieval of publicly listed drug details (active ingredients, usage guidelines, known side effects)
+* Primary integration with the OpenFDA API (`requests`)
+* Offline local CSV dataset fallback (`csv.DictReader`) when API queries fail or connectivity is unavailable
+* Interactive browser interface built with Gradio
 
 ---
 
 ## System Workflow
 
-1. User uploads an image of a medicine label.
-2. Image preprocessing improves clarity using grayscale conversion and noise reduction.
-3. OCR extracts text from the processed image.
-4. Extracted text is cleaned and filtered using NLP techniques.
-5. The system retrieves medicine information from OpenFDA or a local dataset.
-6. Results are displayed through the Gradio interface.
+1. **Image Upload**: User uploads an image of a medicine package or bottle label.
+2. **Preprocessing**: OpenCV and PIL enhance image contrast and isolate text areas using grayscale conversion, CLAHE contrast boosting, and Gaussian adaptive thresholding.
+3. **OCR Extraction**: Pytesseract OCR extracts raw character sequences from the processed image.
+4. **Text Normalization**: Python Regex (`re`) strips packaging artifacts and noise; FuzzyWuzzy approximate matching maps brand names (e.g., *Dolo*) to generic clinical formulations (e.g., *Paracetamol / Acetaminophen*).
+5. **Data Retrieval**: The application queries the public OpenFDA API for listed clinical details, automatically falling back to a local CSV dataset if the external service is unreachable.
+6. **Information Display**: Extracted composition, general usage, and listed precautions are presented in the Gradio web interface.
 
 ---
 
 ## Technologies Used
 
-| Technology     | Purpose                        |
-| -------------- | ------------------------------ |
-| Python         | Core programming language      |
-| OpenCV         | Image preprocessing            |
-| PIL (Pillow)   | Image processing               |
-| Pytesseract    | Optical Character Recognition  |
-| NLP Techniques | Text cleaning and processing   |
-| Gradio         | User interface                 |
-| OpenFDA API    | Medicine information retrieval |
+| Technology | Role in Project |
+| --- | --- |
+| Python | Core programming language |
+| OpenCV (`cv2`) | Image preprocessing (grayscale, CLAHE, adaptive thresholding) |
+| PIL (Pillow) | Image loading, formatting, and array handling |
+| Pytesseract | Optical Character Recognition engine wrapper (Tesseract OCR) |
+| Python Regex (`re`) | Rule-based noise stripping and token filtering |
+| FuzzyWuzzy | Approximate string distance matching for generic drug names |
+| OpenFDA API | Public REST API for drug label information retrieval |
+| CSV (`csv.DictReader`) | Local offline dataset fallback parsed with standard library |
+| Gradio | Web UI for uploading images and rendering responses |
+| Jupyter Notebook | Development, testing, and execution environment |
 
 ---
 
 ## System Architecture
+
 ![Medi-Fy Architecture Diagram](architecture.png)
-The system consists of three main layers:
 
-### User Interface Layer
-
-Provides a Gradio interface that allows users to upload medicine label images or enter medicine names.
-
-### Backend Processing Layer
-
-Handles image preprocessing, text extraction using Tesseract OCR, and NLP-based text cleaning.
-
-### Data Retrieval Layer
-
-Retrieves medicine information from the OpenFDA database. If data is not available online, the system uses a locally stored medicine dataset.
+The prototype operates across three primary stages:
+1. **User Interface Layer**: Gradio interface allowing users to upload medicine packaging images.
+2. **Processing Layer**: Optical preprocessing via OpenCV/PIL, character extraction with Pytesseract OCR, and rule-based normalization using Regex and FuzzyWuzzy.
+3. **Data Retrieval Layer**: Informational queries to the OpenFDA database with local CSV fallback.
 
 ---
 
-## Installation
+## Installation & Setup
 
-### Clone the repository
+### 1. Prerequisites
 
+Ensure **Python 3.10+** and **Jupyter Notebook** are installed on your system.
+
+### 2. Clone the Repository
+
+```bash
+git clone https://github.com/rzvn6660/Medi-fy.git
+cd Medi-fy
 ```
-git clone https://github.com/rzvnn6660/medify.git
-cd medify
-```
 
-### Install required dependencies
+### 3. Install Python Dependencies
 
-```
+```bash
+pip install notebook
 pip install pytesseract
 pip install opencv-python
 pip install pillow
 pip install gradio
 pip install requests
+pip install fuzzywuzzy
+pip install python-Levenshtein
 ```
 
-### Install Tesseract OCR
+*(Note: In headless Linux or container environments, use `pip install opencv-python-headless` instead of `opencv-python`.)*
 
-Download and install Tesseract OCR from:
+### 4. Install Tesseract OCR Engine
 
-[https://github.com/UB-Mannheim/tesseract/wiki](https://github.com/UB-Mannheim/tesseract/wiki)
-
-After installation, configure the path in Python if required:
-
-```
-pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
-```
+Pytesseract requires the underlying Tesseract OCR engine:
+* **Windows**: Download and install from [UB-Mannheim/tesseract](https://github.com/UB-Mannheim/tesseract/wiki). Then verify or configure the path in Python if needed:
+  ```python
+  pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
+  ```
+* **Ubuntu / Debian**:
+  ```bash
+  sudo apt-get update && sudo apt-get install -y tesseract-ocr
+  ```
+* **macOS (Homebrew)**:
+  ```bash
+  brew install tesseract
+  ```
 
 ---
 
 ## Running the Project
 
-Run the main application:
+Launch the Jupyter Notebook environment:
 
-```
-python app.py
+```bash
+jupyter notebook Medi_fy.ipynb
 ```
 
-After running the script, a Gradio interface link will appear in the terminal. Open the link in a browser to use the application.
+Execute the notebook cells sequentially to initialize the pipeline and launch the Gradio interface. A local URL (e.g., `http://127.0.0.1:7860`) will appear in the output to access the web application.
 
 ---
 
 ## Project Structure
 
-```
-medify/
+```plaintext
+Medi-fy/
 │
-├── app.py
-├── preprocessing.py
-├── ocr_extraction.py
-├── medicine_data.json
-├── requirements.txt
-└── README.md
+├── Medi_fy.ipynb         # Interactive Jupyter Notebook pipeline
+├── architecture.png      # System architecture diagram
+└── README.md             # Project documentation
 ```
 
 ---
 
-## Applications
+## Potential Advantages (Exploratory Prototype)
 
-The system can be used in various healthcare and digital applications including:
-
-* Healthcare systems for quick medicine information access
-* Pharmacy management systems
-* Patient assistance tools
-* Telemedicine and online consultations
-* Digital health platforms
-* Medical research data collection
+* **Assists with Small Print**: Aims to help users inspect difficult-to-read typography on packaging (dependent on image sharpness, lighting, and OCR accuracy).
+* **Automated Name Resolution**: Uses fuzzy matching to connect common commercial brand names to active pharmaceutical ingredients.
+* **Offline Resilience**: Local CSV fallback provides basic drug details even when internet access or external APIs are down.
+* **Accessible Interface**: Minimal Gradio interface focused on single-image upload and straightforward text output.
 
 ---
 
-## Advantages
+## Technical Limitations
 
-* Improves accessibility of medicine information
-* Reduces human error when reading labels
-* Saves time compared to manual interpretation
-* Provides a user-friendly interface
-* Uses OCR techniques for automated information extraction
+* **Image Quality Dependency**: OCR accuracy drops substantially on blurry photos, extreme angles, poor lighting, or textured packaging backgrounds.
+* **Curved Blister Packs & Reflections**: Cylindrical pill bottles and reflective metallic foil blister packs frequently distort text and cause character misrecognitions.
+* **Packaging Diversity**: Font styles, regulatory symbols, and manufacturer layout variations can confuse simple bounding and filtering logic.
+* **No Prescriptive Verification**: The system cannot confirm whether a prescribed medicine is appropriate for any individual patient or condition.
 
 ---
 
-## Limitations
+## Potential Use Cases (Conceptual / Exploratory)
 
-* OCR accuracy depends on image quality
-* Blurry images or poor lighting may reduce accuracy
-* Different label formats may affect extraction performance
+The following represent theoretical scenarios where automated packaging OCR could conceptually be explored. They are **not** implemented integrations in this repository:
+
+* **Personal Health Logging**: Potential integration with digital medicine logs to help catalog photographed home medicine boxes.
+* **Pharmacy Assistance Tools**: Conceptual helper tool for double-checking stock text against reference catalogs under human supervision.
+* **Educational & Research Demonstrations**: Teaching prototype demonstrating optical preprocessing, OCR pipelines, and REST API integration in Python.
 
 ---
 
 ## Future Scope
 
-Possible improvements include:
-
-* Development of Android and iOS mobile applications
-* Support for multiple languages
-* Integration with advanced OCR models such as CRNN or transformer-based models
-* Real-time processing using mobile camera input
-* Voice-based medicine information assistance
+* Evaluating lightweight multimodal vision-language models for robust reading on curved or reflective blister packs.
+* Adding audio output (Text-to-Speech) for visually impaired users.
+* Direct mobile camera frame streaming.
 
 ---
